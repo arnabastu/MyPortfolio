@@ -127,6 +127,22 @@ ul li a:hover {
     display: flex;
     flex: 1;
     justify-content: flex-end;
+    position: relative;
+}
+
+.nav-indicator {
+    position: absolute;
+    bottom: 14px;
+    left: 0;
+    height: 2.5px;
+    width: 0;
+    background-color: black;
+    border-radius: 2px;
+    pointer-events: none;
+    opacity: 0;
+    transition: transform 0.35s cubic-bezier(0.25, 0.8, 0.25, 1),
+                width 0.35s cubic-bezier(0.25, 0.8, 0.25, 1),
+                opacity 0.25s ease;
 }
 
 ::selection {
@@ -698,7 +714,7 @@ label {
         display: flex !important;
         flex: 1;
         justify-content: flex-end;
-        position: static;
+        position: relative;
         opacity: 1;
         pointer-events: auto;
     }
@@ -762,6 +778,14 @@ label {
     }
     .right ul li:last-child {
         border-bottom: none;
+    }
+    .nav-indicator {
+        display: none;
+    }
+    .right ul li a.active {
+        text-decoration: underline;
+        text-underline-offset: 6px;
+        text-decoration-thickness: 2px;
     }
     .theme-control {
         padding: 16px 20px;
@@ -838,6 +862,14 @@ label {
     }
     .right ul li:last-child {
         border-bottom: none;
+    }
+    .nav-indicator {
+        display: none;
+    }
+    .right ul li a.active {
+        text-decoration: underline;
+        text-underline-offset: 6px;
+        text-decoration-thickness: 2px;
     }
     .theme-control {
         padding: 14px 16px;
@@ -1111,7 +1143,8 @@ body.dark-mode .bottom-nav {
 }
 body.dark-mode .separation,
 body.dark-mode .separation1,
-body.dark-mode .hamburger span {
+body.dark-mode .hamburger span,
+body.dark-mode .nav-indicator {
     background-color: white;
 }
 body.dark-mode .buttom1,

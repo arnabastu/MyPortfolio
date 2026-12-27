@@ -98,12 +98,74 @@ hamburger.addEventListener('click', () => {
     navMenu.classList.toggle('active');
 });
 
-const navLinks = navMenu.querySelectorAll('a');
-navLinks.forEach(link => {
+const navLinks = navMenu.querySelectorAll('ul li a');
+const navIndicator = document.getElementById('navIndicator');
+let activeLink = Array.from(navLinks).find(
+    (link) => link.getAttribute('href') === window.location.hash
+) || navLinks[0];
+let isManualScroll = false;
+let manualScrollTimer = null;
+
+function moveNavIndicator(link) {
+    if (!link) return;
+    navLinks.forEach((item) => item.classList.remove('active'));
+    link.classList.add('active');
+    activeLink = link;
+
+    if (!navIndicator || window.innerWidth < 1024) return;
+    const navRect = navMenu.getBoundingClientRect();
+    const linkRect = link.getBoundingClientRect();
+    const offsetX = linkRect.left - navRect.left;
+
+    navIndicator.style.width = `${linkRect.width}px`;
+    navIndicator.style.transform = `translateX(${offsetX}px)`;
+    navIndicator.style.opacity = '1';
+}
+
+moveNavIndicator(activeLink);
+window.addEventListener('load', () => moveNavIndicator(activeLink));
+window.addEventListener('resize', () => moveNavIndicator(activeLink));
+if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => moveNavIndicator(activeLink));
+}
+
+navLinks.forEach((link) => {
     link.addEventListener('click', () => {
+        isManualScroll = true;
+        clearTimeout(manualScrollTimer);
+        moveNavIndicator(link);
+        manualScrollTimer = setTimeout(() => {
+            isManualScroll = false;
+        }, 800);
+
         hamburger.classList.remove('active');
         navMenu.classList.remove('active');
     });
+});
+
+const navSections = Array.from(navLinks)
+    .map((link) => {
+        const id = link.getAttribute('href').slice(1);
+        const section = document.getElementById(id);
+        return section ? { link, section } : null;
+    })
+    .filter(Boolean);
+
+window.addEventListener('scroll', () => {
+    if (isManualScroll) return;
+
+    const scrollPosition = window.scrollY + 140;
+    let current = navSections[0];
+
+    for (const item of navSections) {
+        if (item.section.offsetTop <= scrollPosition) {
+            current = item;
+        }
+    }
+
+    if (current && current.link !== activeLink) {
+        moveNavIndicator(current.link);
+    }
 });
 
 document.addEventListener('click', (event) => {
